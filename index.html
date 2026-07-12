@@ -2,31 +2,56 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Expro Assistant — Demo</title>
-
-
-    <script src="https://cdn.botpress.cloud/webchat/v3.6/inject.js"></script>
-<script src="https://files.bpcontent.cloud/2026/07/08/10/20260708103756-I09U13QZ.js" defer></script>
-        
-
+  <title>Expro Assistant</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      background: #f5f5f5;
-      text-align: center;
-    }
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+    #chat-box { border: 1px solid #ddd; border-radius: 8px; padding: 15px; height: 400px; overflow-y: auto; margin-bottom: 10px; background: #fafafa; }
+    .msg { margin: 8px 0; padding: 8px 12px; border-radius: 8px; max-width: 80%; }
+    .user { background: #d1e7ff; margin-left: auto; text-align: right; }
+    .bot { background: #eee; }
+    #input-area { display: flex; gap: 8px; }
+    #question { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 10px 16px; border: none; background: #0057ff; color: white; border-radius: 6px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div>
-    <h1>Expro Virtual Assistant</h1>
-    <p>Ask me anything about Expro — click the chat icon in the bottom corner.</p>
+  <h2>Expro Virtual Assistant</h2>
+  <div id="chat-box"></div>
+  <div id="input-area">
+    <input id="question" placeholder="Ask about Expro..." onkeypress="if(event.key==='Enter') ask()">
+    <button onclick="ask()">Send</button>
   </div>
+
+  <script>
+    async function ask() {
+      const input = document.getElementById("question");
+      const question = input.value.trim();
+      if (!question) return;
+
+      addMessage(question, "user");
+      input.value = "";
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+        addMessage(data.answer, "bot");
+      } catch (err) {
+        addMessage("Connection error. Please try again.", "bot");
+      }
+    }
+
+    function addMessage(text, sender) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.innerText = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
 </body>
 </html>
-
